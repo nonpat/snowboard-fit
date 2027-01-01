@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Snowboard Fit Plan</title>
+<style>
+:root{--b:#2563eb;--d:#0f172a;--m:#64748b;--bg:#eef2f7}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;background:var(--bg);color:var(--d);line-height:1.5;padding-bottom:170px}
+header{background:linear-gradient(135deg,#1d4ed8,#0ea5e9);color:#fff;padding:16px}
+header h1{margin:0;font-size:21px}
+header p{margin:2px 0 0;font-size:13px;opacity:.9}
+.wrap{max-width:860px;margin:auto;padding:12px}
+.card{background:#fff;border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 2px 10px rgba(0,0,0,.05)}
+h2{font-size:18px;margin:0 0 8px}
+h3{font-size:16px;margin:10px 0 6px}
+.tab{display:none}.tab.on{display:block}
+nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #e2e8f0;display:flex;z-index:20}
+nav button{flex:1;border:0;background:none;padding:8px 0 10px;font-size:12px;color:var(--m);cursor:pointer;font-family:inherit}
+nav button span{display:block;font-size:20px}
+nav button.on{color:var(--b);font-weight:700}
+.btn{border:0;background:var(--b);color:#fff;border-radius:10px;padding:9px 14px;font-weight:700;cursor:pointer;font-family:inherit;font-size:14px}
+.btn.gray{background:#e2e8f0;color:var(--d)}
+.btn.green{background:#16a34a}
+.btn.sm{padding:6px 10px;font-size:13px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.kpi{background:#f1f5f9;border-radius:12px;padding:10px;text-align:center}
+.kpi b{display:block;font-size:20px;color:var(--b)}
+.kpi small{color:var(--m)}
+.bar{height:10px;background:#e2e8f0;border-radius:9px;overflow:hidden;margin-top:4px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#16a34a,#84cc16)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.wd{text-align:center;font-size:12px;font-weight:700;color:var(--m)}
+.wk{grid-column:1/-1;font-size:12px;font-weight:700;color:var(--m);margin-top:6px}
+.day{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:5px;min-height:70px;cursor:pointer;font-size:12px;position:relative}
+.day:hover{border-color:var(--b)}
+.day.today{outline:3px solid #f59e0b}
+.day.done{background:#dcfce7;border-color:#86efac}
+.day .dt{font-weight:700}
+.day .ck{position:absolute;top:3px;right:5px;color:#16a34a;font-weight:900}
+.tag{display:block;margin-top:4px;border-radius:6px;padding:2px 4px;font-size:11px;font-weight:700;line-height:1.3}
+.t-str{background:#dbeafe;color:#1d4ed8}.t-snow{background:#e0e7ff;color:#4338ca}
+.t-run{background:#dcfce7;color:#15803d}.t-spd{background:#ede9fe;color:#6d28d9}
+.t-mob{background:#fef3c7;color:#a16207}.t-rest{background:#f1f5f9;color:#64748b}
+.legend{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.legend .tag{display:inline-block;margin:0}
+.fig{width:100%;max-width:280px;background:linear-gradient(#f8fafc,#e0f2fe);border-radius:12px;display:block;margin:auto}
+.lib{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.lib .it{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:8px;cursor:pointer;text-align:center;font-size:13px;font-weight:700}
+.ex{border:1px solid #e2e8f0;border-radius:12px;margin:8px 0;overflow:hidden}
+.exh{display:flex;align-items:center;gap:10px;padding:10px;cursor:pointer;background:#f8fafc}
+.exh input{width:24px;height:24px;accent-color:#16a34a;flex:none}
+.exh .nm{flex:1;font-weight:700}
+.exh .rp{font-size:13px;color:var(--b)}
+.exb{display:none;padding:12px}
+.ex.open .exb{display:block}
+.ex.fin .nm{text-decoration:line-through;color:var(--m)}
+.exgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+ul,ol{padding-left:20px;margin:6px 0}
+.note{background:#fff7ed;border-left:4px solid #ea580c;padding:10px 12px;border-radius:8px;font-size:14px;margin:8px 0}
+.note.blue{background:#eff6ff;border-color:#2563eb}
+.note.red{background:#fef2f2;border-color:#dc2626}
+.note.green{background:#f0fdf4;border-color:#16a34a}
+.modal{display:none;position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:30;overflow:auto;padding:12px}
+.modal.on{display:block}
+.mbox{background:#fff;max-width:700px;margin:10px auto 180px;border-radius:16px;padding:16px;position:relative}
+.x{position:absolute;right:10px;top:10px}
+.timer{display:none;position:fixed;left:8px;right:8px;bottom:66px;max-width:700px;margin:auto;background:#0f172a;color:#fff;border-radius:16px;padding:12px 14px;z-index:40;box-shadow:0 8px 30px rgba(0,0,0,.35)}
+.timer.on{display:block}
+.timer.run{background:#15803d}
+.timer .big{font-size:40px;font-weight:800;font-variant-numeric:tabular-nums}
+input[type=date],input[type=number]{padding:8px;border:1px solid #cbd5e1;border-radius:8px;font-family:inherit;font-size:14px;max-width:160px}
+label{font-size:13px;color:var(--m)}
+.foods{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:6px}
+.foods button{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:8px;text-align:left;cursor:pointer;font-family:inherit;font-size:13px}
+.foods button:active{background:#dcfce7}
+.foods button b{color:#16a34a}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{border-bottom:1px solid #e2e8f0;padding:6px;text-align:left;vertical-align:top}
+.seg{font-size:13px;color:var(--m)}
+a{color:var(--b);font-weight:700}
+@media(max-width:600px){.exgrid{grid-template-columns:1fr}.day{min-height:62px;padding:3px}.tag{font-size:10px;padding:2px}.kpi b{font-size:17px}}
+</style>
+</head>
+<body>
+
+<header><div class="wrap" style="padding:0 4px">
+<h1>🏂 Snowboard Fit Plan</h1>
+<p>ลด 3 กก. • ขาแข็งแรง • วิ่งเร็วขึ้น • ดูแลข้อเท้า บ่า หลัง</p>
+</div></header>
+
+<div class="wrap">
+
+<section class="tab on" id="tab-cal">
+  <div class="card" id="todayCard"></div>
+  <div class="card">
+    <h2>📅 ปฏิทิน 8 สัปดาห์</h2>
+    <div class="seg">แตะวันไหนก็ได้ → ดูท่า ภาพเคลื่อนไหว และตัวจับเวลา</div>
+    <div class="legend">
+      <span class="tag t-str">เวท</span><span class="tag t-snow">ขาสโนว์บอร์ด</span>
+      <span class="tag t-run">วิ่ง</span><span class="tag t-spd">สปีด</span>
+      <span class="tag t-mob">ยืด/บ่าหลัง</span><span class="tag t-rest">พัก</span>
+    </div>
+    <div class="cal" id="cal"></div>
+  </div>
+  <div class="card">
+    <h2>⚙️ ตั้งค่า</h2>
+    <div class="row">
+      <label>วันเริ่มแผน<br><input type="date" id="inStart"></label>
+      <label>วันไปสโนว์บอร์ด<br><input type="date" id="inTrip"></label>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <button class="btn" data-act="saveCfg">บันทึก</button>
+      <button class="btn gray" data-act="resetAll">ล้างการติ๊กทั้งหมด</button>
+    </div>
+    <div class="seg" style="margin-top:6px">วันเริ่มจะถูกปรับเป็นวันจันทร์ของสัปดาห์นั้นอัตโนมัติ • ข้อมูลเก็บในเบราว์เซอร์เครื่องนี้</div>
+  </div>
+  <div class="card">
+    <h2>🛡️ กฎความปลอดภัยของคุณ</h2>
+    <div class="note red"><b>ข้อเท้า:</b> ปวดไม่เกิน 3/10 และหายภายใน 24 ชม. = ทำต่อได้ • ปวดเกิน 3/10, บวม, เดินกะเผลก = หยุดวิ่งวันนั้น เปลี่ยนเป็นเวทส่วนบนหรือพัก • ปวดซ้ำ ๆ นานเกิน 2 สัปดาห์ ควรพบแพทย์/นักกายภาพ</div>
+    <ul>
+      <li><b>เกาต์กำเริบ</b> (ข้อบวม แดง ร้อน ปวดมาก): งดวิ่งและฝึกขา ติดต่อแพทย์</li>
+      <li><b>ยาลดยูริก/ลด LDL:</b> กินตามแพทย์สั่ง ห้ามหยุดเอง</li>
+      <li><b>หลังล่าง:</b> ถ้าปวดร้าวลงขา ชา หรือขาอ่อนแรง ให้หยุดแล้วพบแพทย์</li>
+      <li><b>บ่า:</b> ระหว่างทำทุกท่า อย่ายักไหล่ขึ้นหาหู</li>
+    </ul>
+  </div>
+</section>
+
+<section class="tab" id="tab-ex">
+  <div class="card"><h2>🏋️ คลังท่า</h2><div class="seg">แตะท่าเพื่อดูวิธีทำ จุดสำคัญ และวิดีโอ</div><br><div class="lib" id="lib"></div></div>
+</section>
+
+<section class="tab" id="tab-food">
+  <div class="card">
+    <h2>🍱 เป้าการกินต่อวัน</h2>
+    <div class="kpis">
+      <div class="kpi"><b>1,800–1,900</b><small>kcal/วัน (ประมาณ)</small></div>
+      <div class="kpi"><b>100–120 ก.</b><small>โปรตีน/วัน</small></div>
+      <div class="kpi"><b>2–3 ลิตร</b><small>น้ำเปล่า/วัน</small></div>
+    </div>
+    <div class="note blue">ถ้าน้ำหนักเฉลี่ยรายสัปดาห์ไม่ลดลงเลย 2 สัปดาห์ติดกัน ให้ลดข้าวลงมื้อละ ½ ทัพพี หรือตัดของหวาน 1 อย่าง อัตราที่ดีคือลดลงประมาณ 0.3–0.4 กก./สัปดาห์</div>
+  </div>
+  <div class="card">
+    <h2>💪 นับโปรตีนวันนี้</h2>
+    <div id="protBox"></div>
+  </div>
+  <div class="card">
+    <h2>🍽️ จัดจานง่าย ๆ</h2>
+    <div class="row" style="align-items:center">
+      <svg viewBox="0 0 160 160" width="170">
+        <circle cx="80" cy="80" r="76" fill="#f1f5f9"/>
+        <path d="M80 80 L80 10 A70 70 0 0 0 80 150 Z" fill="#86efac"/>
+        <path d="M80 80 L80 10 A70 70 0 0 1 150 80 Z" fill="#fca5a5"/>
+        <path d="M80 80 L150 80 A70 70 0 0 1 80 150 Z" fill="#fde68a"/>
+        <text x="42" y="84" font-size="13" text-anchor="middle" font-weight="700">ผัก ½</text>
+        <text x="113" y="58" font-size="11" text-anchor="middle" font-weight="700">โปรตีน ¼</text>
+        <text x="113" y="112" font-size="11" text-anchor="middle" font-weight="700">ข้าว ¼</text>
+      </svg>
+      <ul style="flex:1;min-width:200px">
+        <li>ข้าว 1 ทัพพีต่อมื้อ (มื้อเย็นเหลือ ½–1 ทัพพีได้)</li>
+        <li>โปรตีนต่อมื้อประมาณ 1 ฝ่ามือ หรือ 25–35 กรัม</li>
+        <li>ยังหิวอยู่ให้เติมผักหรือโปรตีนก่อน ไม่ใช่ของทอด</li>
+      </ul>
+    </div>
+  </div>
+  <div class="card">
+    <h2>🛵 สั่ง Grab / ฟู้ดคอร์ทแบบนี้</h2>
+    <table>
+      <tr><th>เมนู</th><th>สั่งแบบนี้</th><th>โปรตีน≈</th></tr>
+      <tr><td>ข้าวมันไก่</td><td>ไก่ต้มไม่หนัง ข้าวน้อย หรือขอข้าวสวยแทนข้าวมัน</td><td>25 ก.</td></tr>
+      <tr><td>กะเพรา</td><td>ไก่หรือหมูสับไม่ติดมัน ไม่ใส่ไข่ดาว ข้าวน้อย</td><td>22–28 ก.</td></tr>
+      <tr><td>ปลานึ่ง/ปลาเผา</td><td>ข้าว 1 ทัพพี + ผัก</td><td>30 ก.</td></tr>
+      <tr><td>สุกี้น้ำ</td><td>ไก่หรือหมูไม่ติดมัน ผักเยอะ</td><td>20–25 ก.</td></tr>
+      <tr><td>ไก่ย่าง + ส้มตำไทย</td><td>ไม่กินหนัง ข้าวเหนียว 1 ห่อเล็ก</td><td>25 ก.</td></tr>
+      <tr><td>เกาเหลา/ก๋วยเตี๋ยวน้ำใส</td><td>เพิ่มเนื้อ ไม่ใส่กากเจียว</td><td>20 ก.</td></tr>
+      <tr><td>7-Eleven</td><td>ไข่ต้ม, อกไก่, นมจืด, นมถั่วเหลืองไม่หวาน, กรีกโยเกิร์ต</td><td>6–25 ก.</td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <h2>⚠️ ควรจำกัด (เพราะยูริก + LDL)</h2>
+    <div class="exgrid">
+      <div class="note"><b>ยูริก/เกาต์</b><ul><li>เบียร์ เหล้า</li><li>น้ำอัดลม ชานม น้ำผลไม้หวาน</li><li>เครื่องใน เช่น ตับ ไส้ กึ๋น</li><li>ปลาซาร์ดีน ปลาตัวเล็กทั้งตัว หอย กินบ่อย ๆ</li><li>น้ำซุปกระดูกเคี่ยวเข้มข้น</li></ul></div>
+      <div class="note"><b>LDL</b><ul><li>ของทอด หนังไก่</li><li>หมูสามชั้น ขาหมู หมูกระทะบ่อย ๆ</li><li>แกงกะทิ</li><li>เบเกอรี่เนยและครีม</li></ul></div>
+    </div>
+    <div class="note green"><b>กินเพิ่มได้:</b> ผัก ผลไม้ไม่หวานจัด ข้าวกล้อง ข้าวโอ๊ต ถั่ว เต้าหู้ ปลา ไข่ (ต้ม/ตุ๋น) และน้ำเปล่า</div>
+  </div>
+  <div class="card">
+    <h2>📋 ตัวอย่าง 1 วัน (~105 ก. โปรตีน)</h2>
+    <table>
+      <tr><td><b>เช้า</b></td><td>ไข่ต้ม 2 ฟอง + นมจืด/นมถั่วเหลือง + กล้วย 1 ลูก</td></tr>
+      <tr><td><b>กลางวัน</b></td><td>ข้าวมันไก่ไม่หนัง ข้าวน้อย + ผัก/ซุป</td></tr>
+      <tr><td><b>ว่าง</b></td><td>อกไก่ 7-11 หรือกรีกโยเกิร์ต</td></tr>
+      <tr><td><b>เย็น</b></td><td>ปลานึ่งหรือสุกี้น้ำ + ข้าว ½–1 ทัพพี + ผักเยอะ</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="tab" id="tab-log">
+  <div class="card">
+    <h2>📈 บันทึกผล</h2>
+    <div class="seg">ชั่งตอนเช้าหลังเข้าห้องน้ำ 2–3 ครั้ง/สัปดาห์ และวัดรอบเอวระดับสะดือทุก 2 สัปดาห์</div>
+    <div class="row" style="margin-top:8px">
+      <label>วันที่<br><input type="date" id="lgDate"></label>
+      <label>น้ำหนัก (กก.)<br><input type="number" step="0.1" id="lgW" placeholder="64.0"></label>
+      <label>รอบเอว (นิ้ว)<br><input type="number" step="0.1" id="lgWa" placeholder="33.5"></label>
+      <label>ปวดข้อเท้า 0–10<br><input type="number" min="0" max="10" id="lgA" placeholder="0"></label>
+    </div>
+    <div class="row" style="margin-top:8px"><button class="btn" data-act="saveLog">บันทึก</button></div>
+  </div>
+  <div class="card"><h2>กราฟน้ำหนัก</h2><div id="chart"></div></div>
+  <div class="card"><h2>ประวัติ</h2><div id="logTable"></div></div>
+</section>
+
+</div>
+
+<nav>
+  <button class="on" data-act="tab" data-t="cal"><span>📅</span>ปฏิทิน</button>
+  <button data-act="tab" data-t="ex"><span>🏋️</span>ท่าฝึก</button>
+  <button data-act="tab" data-t="food"><span>🍱</span>อาหาร</button>
+  <button data-act="tab" data-t="log"><span>📈</span>บันทึก</button>
+</nav>
+
+<div class="modal" id="modal"><div class="mbox"><button class="btn sm gray x" data-act="close">✕ ปิด</button><div id="mc"></div></div></div>
+
+<div class="timer" id="timer">
+  <div class="row" style="justify-content:space-between;align-items:flex-start">
+    <div><div id="tStep" style="font-size:13px;opacity:.8"></div><div id="tLabel" style="font-size:20px;font-weight:800"></div></div>
+    <div class="big" id="tBig">0:00</div>
+  </div>
+  <div id="tNext" style="font-size:13px;opacity:.85"></div>
+  <div class="row" style="margin-top:8px">
+    <button class="btn sm gray" data-act="tPause" id="tPauseBtn">⏸ หยุดชั่วคราว</button>
+    <button class="btn sm gray" data-act="tSkip">⏭ ข้าม</button>
+    <button class="btn sm gray" data-act="tStop">✖ ปิด</button>
+  </div>
+</div>
+
+<script>
+/* ---------- ที่เก็บข้อมูล (ปลอดภัย ไม่พังถ้าเบราว์เซอร์บล็อก) ---------- */
+var mem={};
+function sget(k,d){try{var v=localStorage.getItem("sbf_"+k);if(v!==null&&v!==undefined)return JSON.parse(v);}catch(e){}return mem.hasOwnProperty(k)?mem[k]:d;}
+function sset(k,v){mem[k]=v;try{localStorage.setItem("sbf_"+k,JSON.stringify(v));}catch(e){}}
+
+/* ---------- วันที่ ---------- */
+function pad(n){return (n<10?"0":"")+n;}
+function ymd(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());}
+function pd(s){var p=String(s).split("-");return new Date(+p[0],+p[1]-1,+p[2]);}
+function addD(d,n){return new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);}
+function today0(){var t=new Date();return new Date(t.getFullYear(),t.getMonth(),t.getDate());}
+function defStart(){var t=today0();var w=(t.getDay()+6)%7;return w===0?t:addD(t,7-w);}
+var TH_M=["ม.ค.","ก.พ.","มี.ค.","เม.ย.","พ.ค.","มิ.ย.","ก.ค.","ส.ค.","ก.ย.","ต.ค.","พ.ย.","ธ.ค."];
+var TH_D=["อาทิตย์","จันทร์","อังคาร","พุธ","พฤหัสบดี","ศุกร์","เสาร์"];
+function thDate(d){return "วัน"+TH_D[d.getDay()]+" "+d.getDate()+" "+TH_M[d.getMonth()]+" "+(d.getFullYear()+543);}
+function fmt(s){s=Math.max(0,Math.round(s));return Math.floor(s/60)+":"+pad(s%60);}
+
+var cfg=sget("cfg",null);
+if(!cfg||!cfg.start){cfg={start:ymd(defStart()),trip:""};sset("cfg",cfg);}
+var done=sget("done",{}),exd=sget("exd",{}),prot=sget("prot",{}),logs=sget("logs",[]);
+
+/* ---------- ท่าฝึก + ท่าทางหุ่น ---------- */
+/* ลำดับจุด: หัว, ไหล่, สะโพก, เข่าหน้า, เท้าหน้า, เข่าหลัง, เท้าหลัง, ศอกหน้า, มือหน้า, ศอกหลัง, มือหลัง, [โค้งหลัง] */
+var STAND=[100,28,100,44,100,86,102,118,100,150,98,118,98,150,102,66,104,86,98,66,100,86];
+var EX={
+squat:{name:"Squat แตะเก้าอี้",prop:"chair",feel:"ต้นขาหน้า + ก้น",
+ A:[100,28,100,44,100,86,102,118,100,150,98,118,98,150,117,46,134,48,115,48,132,50],
+ B:[108,61,100,74,80,110,110,114,100,150,108,116,98,150,117,76,134,78,115,78,132,80],
+ steps:["ยืนหน้าเก้าอี้ เท้ากว้างเท่าไหล่ ปลายเท้าแบะออกเล็กน้อย","ยื่นแขนไปข้างหน้าเพื่อช่วยทรงตัว","ดันสะโพกไปด้านหลัง ย่อลงช้า ๆ 2–3 วินาที จนก้นแตะเก้าอี้เบา ๆ (ไม่นั่งทิ้งน้ำหนัก)","ดันพื้นด้วยทั้งฝ่าเท้า ลุกขึ้นยืน แล้วบีบก้นด้านบน"],
+ cues:["เข่าชี้ไปทางเดียวกับนิ้วเท้า","อกเปิด หลังตรง","หายใจเข้าตอนลง หายใจออกตอนขึ้น"],
+ bad:["เข่าหุบเข้าด้านใน","ส้นเท้ายกจากพื้น","หลังค่อม"],
+ easy:"ใช้เก้าอี้สูงขึ้น หรือลงแค่ครึ่งทาง",hard:"ลงช้า 4 วินาที แล้วค้างด้านล่าง 2 วินาที (ท่าเดียวกับตอนยืนบนบอร์ด)",yt:"box squat bodyweight proper form"},
+reverseLunge:{name:"Reverse Lunge (ก้าวถอยหลัง)",prop:"none",feel:"ก้น + ต้นขา",
+ A:STAND.slice(),
+ B:[95,55,94,70,92,110,122,112,122,150,88,142,62,148,96,90,100,108,92,90,96,108],
+ steps:["ยืนตรง มือเท้าเอว หรือใช้มือข้างหนึ่งแตะกำแพงช่วยทรงตัว","ก้าวขาข้างหนึ่งถอยหลังยาวพอประมาณ","ย่อตัวลงตรง ๆ จนเข่าหลังเกือบแตะพื้น เข่าหน้างอประมาณ 90°","กดส้นเท้าขาหน้าดันตัวกลับมายืน แล้วสลับข้าง"],
+ cues:["ลำตัวตั้งตรง","น้ำหนักส่วนใหญ่อยู่ที่ขาหน้า"],
+ bad:["เข่าหน้าบิดเข้าด้านใน","ตัวโยกเอียงไปมา"],
+ easy:"จับกำแพงและย่อให้ตื้นลง",hard:"สะพายเป้ใส่ขวดน้ำ",yt:"reverse lunge proper form beginner"},
+splitSquat:{name:"Split Squat (ย่อขาแยก)",prop:"none",feel:"ต้นขาหน้า + ก้น + การทรงตัว",
+ A:[97,31,96,46,95,86,114,117,124,150,80,118,64,148,98,66,100,86,94,66,96,86],
+ B:[96,55,95,70,93,110,124,113,124,150,88,143,64,148,97,90,101,108,93,90,97,108],
+ steps:["ยืนขาหน้า-ขาหลังห่างกันประมาณ 1 ก้าวยาว","ยกส้นเท้าขาหลังขึ้น","ย่อตัวลง-ขึ้นตรง ๆ แบบลิฟต์ เท้าอยู่ที่เดิม","ทำครบจำนวนแล้วค่อยสลับข้าง"],
+ cues:["ลำตัวตรง","เข่าหน้าตรงกับนิ้วเท้า"],
+ bad:["ยืนเท้าหน้าและหลังอยู่บนเส้นเดียวกันเหมือนเดินไต่เชือก ทำให้เสียหลัก"],
+ easy:"จับกำแพง",hard:"Bulgarian split squat: วางเท้าหลังบนเก้าอี้ (เริ่มสัปดาห์ที่ 5 ขึ้นไป)",yt:"split squat bodyweight form"},
+wallSit:{name:"Wall Sit (นั่งพิงกำแพง)",prop:"wallL",hold:true,feel:"ต้นขาหน้า คล้ายท่ายืนบนบอร์ด",
+ A:[73,57,72,72,74,112,106,112,106,150,104,114,104,150,80,92,96,110,78,93,94,111],
+ B:[73,58,72,73,74,112,106,112,106,150,104,114,104,150,80,93,96,110,78,94,94,111],
+ steps:["ยืนหลังพิงกำแพง เท้าห่างจากกำแพงประมาณ 1 ฟุต","เลื่อนตัวลงจนต้นขาขนานพื้น (ถ้ายังไม่ไหว ลงแค่ครึ่งทาง)","เข่าอยู่เหนือข้อเท้า หลังแนบกำแพง แล้วค้างไว้","หายใจตามปกติ ห้ามกลั้นหายใจ"],
+ cues:["น้ำหนักลงที่ส้นเท้า"],bad:["เข่าเลยปลายเท้าไปมาก","มือดันเข่าช่วย"],
+ easy:"ลงแค่ครึ่งทาง",hard:"ค้างให้นานขึ้น หรือยกส้นเท้าสลับซ้าย-ขวา",yt:"wall sit proper form"},
+stepUp:{name:"Step-up ขึ้นบันได",prop:"box",feel:"ก้น + ต้นขา + ข้อเท้าที่มั่นคง",
+ A:[88,28,88,44,88,86,112,100,118,128,88,118,88,150,90,66,92,86,86,66,88,86],
+ B:[118,8,118,24,118,66,120,98,120,128,114,98,112,128,120,46,122,66,116,46,118,66],
+ steps:["ยืนหน้าขั้นบันไดหรือกล่องที่มั่นคง สูงประมาณครึ่งหน้าแข้ง","วางเท้าเต็มฝ่าบนขั้น","กดส้นเท้าขาบนดันตัวขึ้นไป พยายามไม่ใช้ขาล่างถีบส่ง","ลงช้า ๆ ด้วยขาเดิม ทำครบจำนวนแล้วสลับข้าง"],
+ cues:["ลำตัวตรง","เข่าไม่หุบเข้าใน"],bad:["ใช้ขาล่างถีบพื้นส่งตัวขึ้น","วางเท้าแค่ครึ่งฝ่า"],
+ easy:"ใช้ขั้นเตี้ยลงและจับราวบันได",hard:"ขั้นสูงขึ้น หรือลงช้า 3 วินาที",yt:"step up exercise proper form"},
+gluteBridge:{name:"Glute Bridge (ยกสะโพก)",prop:"mat",feel:"ก้น + ต้นขาหลัง ช่วยลดปวดหลังล่าง",
+ A:[38,140,55,143,100,145,125,118,140,150,123,119,138,150,75,147,95,148,75,147,95,148],
+ B:[38,140,55,142,100,118,130,112,140,150,128,113,138,150,75,147,95,148,75,147,95,148],
+ steps:["นอนหงาย ชันเข่า วางเท้าราบห่างจากก้นประมาณ 1 ฝ่ามือ","เกร็งท้องเบา ๆ แล้วกดส้นเท้าลงพื้น","ยกสะโพกขึ้นจนไหล่ สะโพก และเข่าเป็นเส้นตรง บีบก้นค้างไว้ 1–2 วินาที","ลดตัวลงช้า ๆ"],
+ cues:["ใช้ก้นยก ไม่ใช้หลัง"],bad:["แอ่นหลังล่างมาก (ถ้ารู้สึกที่หลังให้ยกต่ำลง)"],
+ easy:"ยกให้ต่ำลง",hard:"ยกทีละขา",yt:"glute bridge proper form"},
+calfRaise:{name:"Calf Raise (เขย่งเท้า)",prop:"wallR",toeGround:true,feel:"น่อง + ข้อเท้า สำคัญมากสำหรับอาการปวดข้อเท้าตอนวิ่ง",
+ A:[100,28,100,44,100,86,102,118,100,150,98,118,98,150,122,56,146,58,120,58,144,60],
+ B:[100,18,100,34,100,76,102,108,100,140,98,108,98,140,122,50,146,56,120,52,144,58],
+ steps:["ยืนหันหน้าเข้ากำแพง ใช้มือแตะกำแพงช่วยทรงตัว","เขย่งขึ้นช้า ๆ 1–2 วินาที ให้น้ำหนักอยู่แถวนิ้วโป้งเท้า","ค้างด้านบน 1 วินาที","ลดลงช้า ๆ 3 วินาที"],
+ cues:["ข้อเท้าไม่ล้มออกด้านข้าง"],bad:["เด้งขึ้นลงเร็ว ๆ"],
+ easy:"ทำสองขาพร้อมกัน",hard:"เขย่งขาเดียว หรือยืนบนขอบขั้นบันได",yt:"calf raise proper form"},
+balance:{name:"Single-leg Balance (ยืนขาเดียว)",prop:"none",hold:true,feel:"ข้อเท้า + สะโพกด้านข้าง ช่วยทรงตัวบนบอร์ด",
+ A:[100,28,100,44,100,86,102,118,100,150,124,96,120,126,82,58,66,68,118,58,134,68],
+ B:[106,30,104,46,99,86,101,118,100,150,122,98,118,128,122,52,140,50,120,54,138,52],
+ steps:["ยืนใกล้กำแพงหรือเก้าอี้","ยกขาข้างหนึ่งขึ้น งอเข่า","เกร็งท้องและก้นเล็กน้อย แล้วทรงตัวไว้","เมื่อง่ายแล้ว ลองเอื้อมมือไปข้างหน้า ด้านข้าง หรือหลับตา"],
+ cues:["เข่าขาที่ยืนงอเล็กน้อย ไม่ล็อกเข่า"],bad:["สะโพกตกไปข้างใดข้างหนึ่ง"],
+ easy:"ใช้นิ้วแตะกำแพง",hard:"ยืนบนหมอนหรือผ้าห่มพับ",yt:"single leg balance exercise ankle"},
+pushup:{name:"Incline Push-up (วิดพื้นกับโต๊ะ)",prop:"table",toe:false,feel:"อก + ไหล่ + แขนด้านหลัง",
+ A:[134,68,124,80,82,115,61,132,40,148,62,133,41,149,136,90,148,100,134,91,146,101],
+ B:[142,80,133,92,85,121,62,135,40,148,63,136,41,149,127,104,148,100,125,105,146,101],
+ steps:["วางมือบนขอบโต๊ะหรือเคาน์เตอร์ที่มั่นคง กว้างกว่าไหล่เล็กน้อย","ถอยเท้าไปด้านหลังจนลำตัวเป็นเส้นตรงจากหัวถึงส้นเท้า","งอศอกลดหน้าอกลงหาขอบโต๊ะ ให้ศอกทำมุมประมาณ 45° กับลำตัว","ดันตัวกลับขึ้น"],
+ cues:["เกร็งท้องและก้น ไม่ให้เอวตก"],bad:["ยักไหล่ขึ้นหาหู ซึ่งทำให้ปวดบ่า","กางศอกออกข้าง 90°"],
+ easy:"ดันกับผนัง (ยิ่งตัวตั้งตรงยิ่งง่าย)",hard:"ใช้ที่ต่ำลง เช่น เก้าอี้ แล้วค่อยลงพื้น",yt:"incline push up proper form"},
+deadBug:{name:"Dead Bug",prop:"mat",toe:false,feel:"กล้ามท้องชั้นลึก ช่วยป้องกันปวดหลังล่าง",
+ A:[38,138,55,142,100,144,102,112,132,112,100,113,130,113,56,122,58,100,54,122,56,100],
+ B:[38,138,55,142,100,144,102,112,132,112,130,138,160,140,36,134,14,132,54,122,56,100],
+ steps:["นอนหงาย ยกแขนชี้เพดาน ยกเข่าขึ้นเหนือสะโพก งอเข่า 90°","กดหลังล่างแนบพื้นเบา ๆ เกร็งท้องเหมือนกำลังจะโดนจิ้มพุง","หายใจออก พร้อมเหยียดแขนข้างหนึ่งไปเหนือหัว และเหยียดขาข้างตรงข้ามออกไป","กลับท่าเดิม แล้วสลับข้าง"],
+ cues:["ทำช้า ๆ อย่างควบคุม","หลังล่างต้องไม่ลอยจากพื้น"],bad:["ทำเร็วจนหลังแอ่น"],
+ easy:"เหยียดแค่ขา หรือแตะส้นเท้าลงพื้น",hard:"ค้างตอนเหยียด 2 วินาที",yt:"dead bug exercise proper form"},
+sidePlank:{name:"Side Plank แบบงอเข่า",prop:"mat",toe:false,hold:true,feel:"ท้องด้านข้าง + สะโพก",
+ A:[152,120,136,132,95,146,62,148,40,140,62,147,40,139,136,150,156,150,118,138,100,142],
+ B:[152,104,136,118,95,126,62,148,40,140,62,147,40,139,136,150,156,150,118,110,98,122],
+ steps:["นอนตะแคง ยันศอกให้อยู่ใต้ไหล่พอดี งอเข่าไปด้านหลัง","เกร็งท้อง ยกสะโพกขึ้นจนหัว สะโพก และเข่าเป็นเส้นตรง","ค้างไว้และหายใจตามปกติ","ลดตัวลง แล้วทำอีกข้าง"],
+ bad:["สะโพกหย่อน","ยักไหล่ขึ้นหาหู"],
+ easy:"ค้างสั้นลงเหลือ 10–15 วินาที",hard:"เหยียดขาตรง",yt:"side plank bent knee"},
+birdDog:{name:"Bird Dog",prop:"mat",toe:false,feel:"หลังล่าง + ก้น + แกนกลาง",
+ A:[146,98,130,108,80,110,80,150,55,150,82,150,57,150,130,130,131,150,128,130,129,150],
+ B:[146,98,130,108,80,110,80,150,55,150,52,108,22,106,150,104,172,102,128,130,129,150],
+ steps:["คลานเข่า มืออยู่ใต้ไหล่ เข่าอยู่ใต้สะโพก","เกร็งท้อง หลังตรงเหมือนมีแก้วน้ำวางอยู่บนหลัง","เหยียดแขนข้างหนึ่งไปข้างหน้า พร้อมเหยียดขาข้างตรงข้ามไปด้านหลัง","ค้าง 2 วินาที กลับท่าเดิม แล้วสลับข้าง"],
+ bad:["ยกขาสูงจนหลังแอ่น","สะโพกบิด"],
+ easy:"เหยียดแค่ขาหรือแขนอย่างเดียว",hard:"ค้าง 5 วินาที",yt:"bird dog exercise proper form"},
+catCow:{name:"Cat-Cow (คลายหลัง)",prop:"mat",toe:false,slow:true,feel:"คลายหลังทั้งแนว",
+ A:[140,116,130,108,80,110,80,150,55,150,82,150,57,150,130,130,131,150,128,130,129,150,105,76],
+ B:[148,92,130,108,80,110,80,150,55,150,82,150,57,150,130,130,131,150,128,130,129,150,105,134],
+ steps:["คลานเข่า มืออยู่ใต้ไหล่ เข่าอยู่ใต้สะโพก","หายใจออก: โก่งหลังขึ้นและก้มหัว (Cat)","หายใจเข้า: ปล่อยท้องลงเบา ๆ และเงยหน้า (Cow)","ทำช้า ๆ ต่อเนื่อง"],
+ cues:["ขยับเฉพาะช่วงที่สบาย ไม่ต้องดันจนสุด"],easy:"ขยับในช่วงแคบลง",yt:"cat cow stretch"},
+hipFlexor:{name:"Hip Flexor Stretch (ยืดสะโพกหน้า)",prop:"none",hold:true,feel:"หน้าสะโพก ช่วยคนที่นั่งนานแล้วปวดหลังล่าง",
+ A:[95,60,95,75,95,115,125,117,125,150,85,150,55,150,90,94,96,112,88,94,94,112],
+ B:[104,63,104,78,104,118,128,116,125,150,85,150,55,150,100,97,105,115,98,97,103,115],
+ steps:["คุกเข่าข้างหนึ่งบนหมอนหรือผ้าพับ อีกขาตั้งไว้ข้างหน้า","เกร็งก้นข้างที่คุกเข่า แล้วม้วนสะโพกเข้าเล็กน้อย","เลื่อนตัวไปข้างหน้าช้า ๆ จนรู้สึกตึงที่หน้าสะโพก","ค้าง 30 วินาที แล้วสลับข้าง"],
+ bad:["แอ่นหลังแทนการยืดสะโพก"],yt:"half kneeling hip flexor stretch"},
+proneY:{name:"Prone Y Raise (นอนคว่ำยกแขน)",prop:"mat",toe:false,feel:"หลังส่วนบน + สะบัก ช่วยอาการปวดบ่า",
+ A:[152,138,135,144,90,146,65,147,40,147,66,147,41,147,155,147,178,147,153,147,176,147],
+ B:[153,133,135,142,90,146,65,147,40,147,66,147,41,147,156,136,178,128,154,137,176,129],
+ steps:["นอนคว่ำ เหยียดแขนเหนือหัวเป็นรูปตัว Y ให้นิ้วโป้งชี้ขึ้น","วางหน้าผากบนพื้นหรือผ้าขนหนู","ดึงสะบักลงและเข้าหากันเบา ๆ แล้วยกแขนขึ้นจากพื้นเล็กน้อย","ค้าง 2 วินาที แล้วลดแขนลงช้า ๆ"],
+ bad:["ยักไหล่ขึ้นหาหู","เงยคอสูง"],easy:"ยกทีละแขน",hard:"ค้าง 5 วินาที",yt:"prone Y raise exercise"},
+chinTuck:{name:"Chin Tuck + ดึงสะบักลง",prop:"none",slow:true,feel:"คอด้านหลัง + บ่า",
+ A:[104,28,100,44,100,86,102,118,100,150,98,118,98,150,102,66,104,86,98,66,100,86],
+ B:[96,29,99,44,100,86,102,118,100,150,98,118,98,150,98,66,99,86,95,66,96,86],
+ steps:["ยืนหรือนั่งหลังตรง","เลื่อนคางไปด้านหลังตรง ๆ เหมือนทำคางสองชั้น โดยไม่ก้มหน้า","พร้อมกันนั้นดึงสะบักลงและไปด้านหลังเบา ๆ","ค้าง 3–5 วินาที แล้วผ่อน"],
+ cues:["ทำระหว่างวันตอนทำงานได้ทุก 1–2 ชั่วโมง"],yt:"chin tuck exercise neck posture"},
+run:{name:"ท่าวิ่งที่ถูกต้อง",prop:"none",fast:true,feel:"หัวใจ + ปอด + ขา",
+ A:[108,26,104,42,100,82,120,100,114,128,90,112,76,140,94,62,84,70,112,58,124,50],
+ B:[108,28,104,44,100,84,90,114,76,142,120,102,114,130,112,60,124,52,94,64,84,72],
+ steps:["ก้าวให้สั้นลงและถี่ขึ้นประมาณ 5–10% จากที่วิ่งปกติ","ให้เท้าลงใต้ลำตัว ไม่ก้าวยาวไปลงส้นเท้าไกล ๆ ข้างหน้า","ลำตัวตั้งตรง โน้มไปข้างหน้าเล็กน้อยจากข้อเท้า","ไหล่ผ่อนคลาย แกว่งแขนหน้า-หลัง ไม่แกว่งไขว้ลำตัว"],
+ cues:["วิ่งเบาคือยังพูดเป็นประโยคได้"],bad:["ก้าวยาวเกินไป (overstride) ทำให้ข้อเท้าและเข่ารับแรงกระแทกมากขึ้น"],yt:"running form cadence beginner"}
+};
+function norm(p){if(p.length<24)p.push((p[2]+p[4])/2,(p[3]+p[5])/2);return p;}
+for(var k0 in EX){norm(EX[k0].A);norm(EX[k0].B);}
+
+var PROPS={none:"",
+ chair:'<g stroke="#a97c50" stroke-width="3" fill="#d6b48a"><rect x="50" y="108" width="34" height="6" rx="2"/><line x1="52" y1="108" x2="52" y2="66"/><line x1="54" y1="114" x2="54" y2="152"/><line x1="80" y1="114" x2="80" y2="152"/></g>',
+ wallR:'<rect x="152" y="6" width="12" height="147" fill="#cbd5e1"/>',
+ wallL:'<rect x="52" y="6" width="12" height="147" fill="#cbd5e1"/>',
+ box:'<rect x="104" y="130" width="60" height="23" rx="3" fill="#fcd34d" stroke="#d97706" stroke-width="2"/>',
+ table:'<g fill="#d6b48a"><rect x="140" y="100" width="56" height="7" rx="2"/><rect x="144" y="107" width="5" height="46"/><rect x="188" y="107" width="5" height="46"/></g>',
+ mat:'<rect x="8" y="149" width="184" height="5" rx="2" fill="#6ee7b7"/>'};
+
+function ln(a,b,c,d,col,w){return '<line x1="'+a.toFixed(1)+'" y1="'+b.toFixed(1)+'" x2="'+c.toFixed(1)+'" y2="'+d.toFixed(1)+'" stroke="'+col+'" stroke-width="'+w+'" stroke-linecap="round"/>';}
+function draw(svg,e,p){
+ var BK="#93c5fd",FR="#2563eb",BD="#1e3a8a";
+ var s='<line x1="0" y1="154" x2="200" y2="154" stroke="#94a3b8" stroke-width="2"/>'+PROPS[e.prop||"none"];
+ function toe(fx,fy,c){if(e.toe===false)return "";var ty=e.toeGround?152:fy+2;return ln(fx,fy,fx+11,ty,c,5);}
+ s+=ln(p[4],p[5],p[10],p[11],BK,8)+ln(p[10],p[11],p[12],p[13],BK,7)+toe(p[12],p[13],BK);
+ s+=ln(p[2],p[3],p[18],p[19],BK,6)+ln(p[18],p[19],p[20],p[21],BK,5);
+ s+='<path d="M'+p[4].toFixed(1)+' '+p[5].toFixed(1)+' Q'+p[22].toFixed(1)+' '+p[23].toFixed(1)+' '+p[2].toFixed(1)+' '+p[3].toFixed(1)+'" stroke="'+BD+'" stroke-width="10" fill="none" stroke-linecap="round"/>';
+ s+=ln(p[4],p[5],p[6],p[7],FR,8)+ln(p[6],p[7],p[8],p[9],FR,7)+toe(p[8],p[9],FR);
+ s+=ln(p[2],p[3],p[14],p[15],FR,6)+ln(p[14],p[15],p[16],p[17],FR,5);
+ s+='<circle cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="9" fill="'+BD+'"/>';
+ svg.innerHTML=s;
+}
+function lerp(a,b,t){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]+(b[i]-a[i])*t);return r;}
+function figSVG(id){return '<svg class="fig" viewBox="0 0 200 160" data-ex="'+id+'"></svg>';}
+var T0=Date.now(),lastF=0;
+function anim(){
+ var now=Date.now();
+ if(now-lastF>33){
+  lastF=now;
+  var svgs=document.querySelectorAll("svg.fig");
+  for(var i=0;i<svgs.length;i++){
+   var sv=svgs[i];if(sv.getClientRects().length===0)continue;
+   var e=EX[sv.getAttribute("data-ex")];if(!e)continue;
+   var per=e.fast?900:(e.slow?3600:(e.hold?3200:2800));
+   var ph=((now-T0)%per)/per,t;
+   if(e.hold){t=ph<0.25?ph/0.25:(ph<0.8?1:(1-ph)/0.2);}else{t=(1-Math.cos(ph*2*Math.PI))/2;}
+   draw(sv,e,lerp(e.A,e.B,t));
+  }
+ }
+ requestAnimationFrame(anim);
+}
+function li(a){return (a||[]).map(function(x){return "<li>"+x+"</li>";}).join("");}
+function exDetail(id){
+ var e=EX[id];
+ return '<div class="exgrid"><div>'+figSVG(id)+
+  '<p class="seg" style="text-align:center;margin:6px 0">🎯 รู้สึกที่: '+e.feel+'</p>'+
+  '<p style="text-align:center;margin:4px 0"><a target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query='+encodeURIComponent(e.yt)+'">▶ ดูวิดีโอตัวอย่าง (YouTube)</a></p></div><div>'+
+  '<b>วิธีทำ</b><ol>'+li(e.steps)+'</ol>'+
+  (e.cues?'<b>✅ จุดสำคัญ</b><ul>'+li(e.cues)+'</ul>':'')+
+  (e.bad?'<b>❌ ข้อผิดพลาดที่เจอบ่อย</b><ul>'+li(e.bad)+'</ul>':'')+
+  (e.easy?'<div class="seg">⬇ ง่ายลง: '+e.easy+'</div>':'')+
+  (e.hard?'<div class="seg">⬆ ยากขึ้น: '+e.hard+'</div>':'')+'</div></div>';
+}
+
+/* ---------- แผนฝึก ---------- */
+var W={
+ A:{items:[["squat","10–15 ครั้ง"],["reverseLunge","8–10/ข้าง"],["gluteBridge","12–20 ครั้ง"],["calfRaise","15–20 ครั้ง"],["deadBug","6–10/ข้าง"],["sidePlank","20–30 วิ/ข้าง"]]},
+ B:{items:[["pushup","8–12 ครั้ง"],["splitSquat","8–10/ข้าง"],["proneY","10–12 ครั้ง"],["birdDog","6–8/ข้าง"],["gluteBridge","15 ครั้ง"],["balance","30 วิ/ข้าง"]]},
+ C:{items:[["squat","12 ครั้ง (ลงช้า 3 วิ)"],["stepUp","10/ข้าง"],["splitSquat","10/ข้าง"],["wallSit","30–60 วิ"],["calfRaise","20 ครั้ง"],["balance","30–45 วิ/ข้าง"]]},
+ M:{items:[["catCow","8 ครั้ง"],["hipFlexor","30 วิ/ข้าง"],["chinTuck","10 ครั้ง"],["proneY","8 ครั้ง"],["birdDog","6/ข้าง"]]}
+};
+var META={
+ A:{s:"เวท A",c:"t-str",t:"เวท A: ขา + แกนกลาง"},
+ B:{s:"เวท B",c:"t-str",t:"เวท B: ทั้งตัว + หลัง/บ่า"},
+ C:{s:"ขาบอร์ด",c:"t-snow",t:"เวท C: ขาสโนว์บอร์ด"},
+ M:{s:"ยืด/บ่าหลัง",c:"t-mob",t:"ฟื้นตัว: บ่า + หลังล่าง (15 นาที)"},
+ easy:{s:"วิ่งเบา",c:"t-run",t:"วิ่งเบา / วิ่งสลับเดิน"},
+ speed:{s:"สปีด",c:"t-spd",t:"ฝึกความเร็ว (Interval)"},
+ long:{s:"วิ่งยาว",c:"t-run",t:"วิ่งเบาแบบยาว"},
+ rest:{s:"พัก",c:"t-rest",t:"วันพัก / เดินเล่น"}
+};
+function planFor(i){
+ var w=Math.floor(i/7)+1,d=i%7;
+ if(d===0)return{k:"A",w:w};
+ if(d===1)return{k:(w<=4?"easy":"speed"),w:w};
+ if(d===2)return{k:"M",w:w};
+ if(d===3)return{k:"B",w:w};
+ if(d===4)return{k:"rest",w:w};
+ if(d===5)return{k:(w<=2?"easy":"C"),w:w};
+ return{k:(w<=2?"rest":"long"),w:w};
+}
+function setsFor(p){if(p.k==="M")return "1–2 รอบ";return (p.w<=2||p.w===8)?"2 เซ็ต":"3 เซ็ต";}
+function easyRun(w){var t={1:[8,2,2],2:[7,3,2],3:[6,4,2],4:[4,6,2],5:[3,8,2],6:[1,25,0],7:[1,30,0],8:[1,20,0]}[w];return{warm:5,n:t[0],on:t[1],off:t[2],onL:"วิ่งเบา",offL:"เดิน",cool:5};}
+function speedRun(w){var t={5:[6,1,2],6:[5,2,2],7:[4,3,2],8:[4,1,2]}[w];return{warm:10,n:t[0],on:t[1],off:t[2],onL:"เร่ง (เหนื่อย 7/10)",offL:"จ๊อกเบา/เดิน",cool:8};}
+function longRun(w){var t={3:[5,5,1],4:[3,9,1],5:[1,35,0],6:[1,40,0],7:[1,45,0],8:[1,20,0]}[w];return{warm:5,n:t[0],on:t[1],off:t[2],onL:"วิ่งเบา (ยังพูดได้)",offL:"เดิน",cool:5};}
+function prog(p){return p.k==="easy"?easyRun(p.w):(p.k==="speed"?speedRun(p.w):longRun(p.w));}
+function segs(r){
+ var a=[{l:"วอร์มอัป: เดินเร็ว",s:r.warm*60,k:"w"}];
+ for(var i=0;i<r.n;i++){
+  a.push({l:r.onL+(r.n>1?" ("+(i+1)+"/"+r.n+")":""),s:r.on*60,k:"r"});
+  if(r.off&&i<r.n-1)a.push({l:r.offL,s:r.off*60,k:"w"});
+ }
+ a.push({l:"คูลดาวน์: เดินช้า ๆ",s:r.cool*60,k:"w"});
+ return a;
+}
+
+/* ---------- หน้าปฏิทิน ---------- */
+function planIndexToday(){return Math.round((today0()-pd(cfg.start))/864e5);}
+function renderToday(){
+ var i=planIndexToday(),total=0,cnt=0,st=pd(cfg.start);
+ for(var j=0;j<56;j++){if(planFor(j).k!=="rest"){total++;if(done[ymd(addD(st,j))])cnt++;}}
+ var trip="ตั้งค่า";
+ if(cfg.trip){var dd=Math.round((pd(cfg.trip)-today0())/864e5);trip=dd>=0?dd+" วัน":"ผ่านแล้ว";}
+ var lw=null;for(var x=logs.length-1;x>=0;x--){if(logs[x].w!=null){lw=logs[x].w;break;}}
+ var h='<div class="kpis">'+
+  '<div class="kpi"><b>'+trip+'</b><small>ถึงวันเล่นบอร์ด</small></div>'+
+  '<div class="kpi"><b>'+cnt+'/'+total+'</b><small>วันฝึกที่ทำแล้ว</small></div>'+
+  '<div class="kpi"><b>'+(lw!=null?lw+" กก.":"64 กก.")+'</b><small>เป้าหมาย 61 กก.</small></div></div>'+
+  '<div class="bar"><i style="width:'+(total?cnt/total*100:0)+'%"></i></div>';
+ if(i>=0&&i<56){var p=planFor(i);h+='<h3>วันนี้: '+META[p.k].t+'</h3><button class="btn" data-act="day" data-i="'+i+'">เปิดแผนวันนี้ →</button>';}
+ else if(i<0){h+='<h3>แผนเริ่ม'+thDate(st)+'</h3><button class="btn" data-act="day" data-i="0">ดูวันแรก →</button>';}
+ else{h+='<h3>ครบ 8 สัปดาห์แล้ว 🎉 เปลี่ยนวันเริ่มในตั้งค่าเพื่อเริ่มรอบใหม่ได้</h3>';}
+ document.getElementById("todayCard").innerHTML=h;
+}
+function renderCal(){
+ var h="",st=pd(cfg.start),tk=ymd(today0());
+ ["จ","อ","พ","พฤ","ศ","ส","อา"].forEach(function(x){h+='<div class="wd">'+x+'</div>';});
+ for(var i=0;i<56;i++){
+  if(i%7===0){var wn=i/7+1;h+='<div class="wk">สัปดาห์ที่ '+wn+(wn<=2?" • ปรับตัว":"")+(wn===5?" • เริ่มสปีด (ถ้าข้อเท้าโอเค)":"")+(wn===8?" • ลดความหนักก่อนทริป":"")+'</div>';}
+  var d=addD(st,i),k=ymd(d),p=planFor(i),m=META[p.k],isD=!!done[k];
+  h+='<div class="day'+(k===tk?" today":"")+(isD?" done":"")+'" data-act="day" data-i="'+i+'">'+
+   (isD?'<span class="ck">✓</span>':'')+'<div class="dt">'+d.getDate()+' '+TH_M[d.getMonth()]+'</div>'+
+   '<span class="tag '+m.c+'">'+m.s+'</span>'+
+   (k===cfg.trip?'<span class="tag" style="background:#fee2e2;color:#b91c1c">🏂 ทริป</span>':'')+'</div>';
+ }
+ document.getElementById("cal").innerHTML=h;
+}
+function renderAll(){renderToday();renderCal();}
+
+/* ---------- เปิดรายละเอียดวัน ---------- */
+var curCount=0;
+function doneBtn(key){return '<div class="row" style="margin-top:12px"><button class="btn '+(done[key]?"gray":"green")+'" id="ddBtn" data-act="dayDone" data-key="'+key+'">'+(done[key]?"↩ ยกเลิกสถานะเสร็จ":"✅ ทำเสร็จทั้งวัน")+'</button></div>';}
+function openDay(i){
+ var st=pd(cfg.start),date=addD(st,i),key=ymd(date),p=planFor(i),m=META[p.k];
+ var h='<h2 style="padding-right:70px">'+m.t+'</h2><div class="seg">'+thDate(date)+' • สัปดาห์ที่ '+p.w+'/8</div>';
+ if(cfg.trip){var dt=Math.round((pd(cfg.trip)-date)/864e5);if(dt>=0&&dt<=3)h+='<div class="note red">อีก '+dt+' วันถึงทริป ให้ทำเบา ๆ ครึ่งเดียว หรือพักไปเลย เพื่อให้ขาสดตอนเล่นบอร์ด</div>';}
+ if(W[p.k]){
+  var sets=setsFor(p),items=W[p.k].items;curCount=items.length;
+  h+='<div class="note blue">แต่ละท่าทำ <b>'+sets+'</b> • พักระหว่างเซ็ต 45–90 วินาที • หยุดตอนที่ยังทำต่อได้อีก 2–3 ครั้ง ไม่ต้องทำจนหมดแรง<br>👉 แตะชื่อท่าเพื่อดูภาพเคลื่อนไหวและวิธีทำ</div>';
+  if(p.k!=="M")h+='<div class="note">🔥 วอร์มอัป 5 นาที: เดินอยู่กับที่ 2 นาที → หมุนข้อเท้าข้างละ 10 รอบ → หมุนสะโพก 10 รอบ → squat เบา ๆ 10 ครั้ง</div>';
+  items.forEach(function(it,j){
+   var e=EX[it[0]],ck=!!exd[key+"|"+j];
+   h+='<div class="ex'+(ck?" fin":"")+(j===0?" open":"")+'"><div class="exh" data-act="toggleEx">'+
+    '<input type="checkbox" data-act="checkEx" data-key="'+key+'" data-j="'+j+'"'+(ck?" checked":"")+'>'+
+    '<div class="nm">'+(j+1)+'. '+e.name+'<div class="rp">'+sets+' × '+it[1]+'</div></div><span>▾</span></div>'+
+    '<div class="exb">'+exDetail(it[0])+
+    '<div class="row" style="margin-top:10px"><button class="btn sm gray" data-act="rest" data-s="60">⏱ พัก 60 วิ</button><button class="btn sm gray" data-act="rest" data-s="90">⏱ พัก 90 วิ</button></div></div></div>';
+  });
+ } else if(p.k==="rest"){
+  curCount=0;
+  h+='<div class="note green">พักจริง หรือเดินเล่นสบาย ๆ 20–30 นาที • นอนให้ได้ 7–8 ชั่วโมง • ดื่มน้ำให้ถึง 2 ลิตรขึ้นไป</div><h3>ถ้าปวดบ่า ทำท่านี้ได้ทุกวัน</h3>'+exDetail("chinTuck");
+ } else {
+  curCount=0;
+  var r=prog(p),sg=segs(r),tot=0;sg.forEach(function(x){tot+=x.s;});
+  h+='<div class="note blue">ใช้เวลารวมประมาณ <b>'+Math.round(tot/60)+' นาที</b></div><ol>'+
+   '<li>วอร์มอัปเดินเร็ว '+r.warm+' นาที</li>'+
+   (r.n>1?'<li>ทำ '+r.n+' รอบ: <b>'+r.onL+' '+r.on+' นาที</b>'+(r.off?' สลับกับ '+r.offL+' '+r.off+' นาที':'')+'</li>':'<li><b>'+r.onL+' ต่อเนื่อง '+r.on+' นาที</b> (เดินพักสั้น ๆ ได้ถ้าจำเป็น)</li>')+
+   '<li>คูลดาวน์เดินช้า ๆ '+r.cool+' นาที แล้วยืดน่องกับต้นขา</li></ol>'+
+   '<button class="btn green" data-act="runTimer" data-i="'+i+'">▶ เริ่มจับเวลา (มีเสียงเตือนตอนเปลี่ยนช่วง)</button>';
+  if(p.k==="speed"){
+   h+='<div class="note red"><b>ทำสปีดเฉพาะตอนที่ 2 สัปดาห์ก่อนหน้าไม่ปวดข้อเท้าระหว่างวิ่ง</b> ถ้ายังปวดอยู่ ให้ใช้โปรแกรมวิ่งเบาแทน <button class="btn sm gray" data-act="runAlt" data-w="'+p.w+'">ใช้วิ่งเบาแทน</button><br>ช่วงเร่งไม่ใช่การวิ่งเต็มแรง ให้เหนื่อยประมาณ 7/10 และเลี่ยงทางลาดชันหรือพื้นลื่น</div>';
+  }
+  h+='<div class="note">🎯 เป้า pace: ตอนนี้ 10 กม. ใช้ 1:45 ชม. (ประมาณ 10:30 นาที/กม.) เป้าใน 8 สัปดาห์คือประมาณ 9:30–10:00 นาที/กม. ส่วนวันวิ่งเบาให้วิ่งช้าได้เต็มที่ ความเร็วจะมาจากวันสปีดและความสม่ำเสมอ</div>';
+  h+='<h3>ท่าวิ่งที่ช่วยลดแรงกระแทกข้อเท้า</h3>'+exDetail("run");
+ }
+ h+=doneBtn(key);
+ document.getElementById("mc").innerHTML=h;
+ document.getElementById("modal").classList.add("on");
+ document.getElementById("modal").scrollTop=0;
+}
+function closeModal(){document.getElementById("modal").classList.remove("on");document.getElementById("mc").innerHTML="";}
+function showModal(h){document.getElementById("mc").innerHTML=h;document.getElementById("modal").classList.add("on");document.getElementById("modal").scrollTop=0;}
+
+/* ---------- ตัวจับเวลา + เสียง ---------- */
+var AC=null;
+function unlockAudio(){try{if(!AC){var C=window.AudioContext||window.webkitAudioContext;if(C)AC=new C();}if(AC&&AC.state==="suspended")AC.resume();}catch(e){}}
+function beep(n){
+ if(!AC)return;
+ try{for(var i=0;i<n;i++){var o=AC.createOscillator(),g=AC.createGain();o.frequency.value=880;o.connect(g);g.connect(AC.destination);var t=AC.currentTime+i*0.3;g.gain.setValueAtTime(0.3,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.2);o.start(t);o.stop(t+0.22);}}catch(e){}
+ try{if(navigator.vibrate)navigator.vibrate([200,100,200]);}catch(e){}
+}
+var TM={segs:[],idx:0,end:0,left:0,paused:false,iv:null};
+function startTimer(sg){unlockAudio();TM.segs=sg;TM.idx=0;TM.paused=false;TM.end=Date.now()+sg[0].s*1000;clearInterval(TM.iv);TM.iv=setInterval(tickTimer,250);document.getElementById("tPauseBtn").textContent="⏸ หยุดชั่วคราว";beep(1);tickTimer();}
+function tickTimer(){if(TM.paused)return;TM.left=(TM.end-Date.now())/1000;if(TM.left<=0){nextSeg();return;}renderTimer();}
+function nextSeg(){TM.idx++;if(TM.idx>=TM.segs.length){beep(3);stopTimer();alert("เสร็จแล้ว เก่งมาก 🎉");return;}TM.end=Date.now()+TM.segs[TM.idx].s*1000;beep(TM.segs[TM.idx].k==="r"?2:1);renderTimer();}
+function renderTimer(){
+ var s=TM.segs[TM.idx],nx=TM.segs[TM.idx+1],el=document.getElementById("timer");
+ el.className="timer on"+(s.k==="r"?" run":"");
+ document.getElementById("tStep").textContent="ช่วง "+(TM.idx+1)+"/"+TM.segs.length;
+ document.getElementById("tLabel").textContent=s.l;
+ document.getElementById("tBig").textContent=fmt(TM.left);
+ document.getElementById("tNext").textContent="ถัดไป: "+(nx?nx.l+" "+fmt(nx.s):"จบ");
+}
+function stopTimer(){clearInterval(TM.iv);document.getElementById("timer").className="timer";}
+
+/* ---------- คลังท่า ---------- */
+function renderLib(){var h="";for(var k in EX){h+='<div class="it" data-act="exInfo" data-id="'+k+'">'+figSVG(k)+'<div style="margin-top:4px">'+EX[k].name+'</div></div>';}document.getElementById("lib").innerHTML=h;}
+
+/* ---------- โปรตีน ---------- */
+var FOODS=[["ไข่ต้ม 1 ฟอง",6],["อกไก่ 100 ก.",30],["ข้าวมันไก่ไม่หนัง",25],["กะเพราไก่ (ไม่ใส่ไข่ดาว)",22],["ปลานึ่ง/ปลาเผา ½ ตัว",30],["สุกี้น้ำไก่",25],["เกาเหลาหมูไม่ติดมัน",20],["ไก่ย่างไม่หนัง 1 ชิ้น",20],["หมูย่างไม่ติดมัน 100 ก.",25],["เต้าหู้ 100 ก.",10],["นมจืด 1 กล่อง",7],["นมถั่วเหลืองไม่หวาน",7],["กรีกโยเกิร์ต 1 ถ้วย",12],["โปรตีนเชค 1 ช้อน",25]];
+function renderProt(){
+ var k=ymd(today0()),arr=prot[k]||[],tot=0;arr.forEach(function(x){tot+=x[1];});
+ var h='<div class="row" style="justify-content:space-between"><b>วันนี้ได้ '+tot+' / 110 ก.</b><span class="seg">'+(tot>=100?"ถึงเป้าแล้ว 💪":"ขาดอีก "+(100-tot)+" ก.")+'</span></div>'+
+  '<div class="bar"><i style="width:'+Math.min(100,tot/110*100)+'%"></i></div>'+
+  '<div class="seg" style="margin:6px 0">'+(arr.length?arr.map(function(x){return x[0];}).join(" • "):"ยังไม่มีรายการ แตะเมนูด้านล่างเพื่อเพิ่ม")+'</div><div class="foods">';
+ FOODS.forEach(function(f,i){h+='<button data-act="addP" data-n="'+i+'">'+f[0]+'<br><b>+'+f[1]+' ก.</b></button>';});
+ h+='</div><div class="row" style="margin-top:8px"><button class="btn sm gray" data-act="undoP">↩ ลบรายการล่าสุด</button><span class="seg">ตัวเลขเป็นค่าประมาณ</span></div>';
+ document.getElementById("protBox").innerHTML=h;
+}
+
+/* ---------- บันทึกผล ---------- */
+function renderLog(){
+ var pts=logs.filter(function(x){return x.w!=null;}),ch=document.getElementById("chart");
+ if(pts.length<2){ch.innerHTML='<div class="seg">บันทึกน้ำหนักอย่างน้อย 2 ครั้ง แล้วกราฟจะขึ้นตรงนี้</div>';}
+ else{
+  var CW=340,CH=170,L=34,ys=pts.map(function(x){return x.w;});
+  var mn=Math.min.apply(null,ys.concat([61]))-0.5,mx=Math.max.apply(null,ys.concat([64]))+0.5;
+  var X=function(i){return L+i*(CW-L-12)/(pts.length-1);},Y=function(v){return 10+(mx-v)*(CH-34)/(mx-mn);};
+  var path=pts.map(function(p,i){return (i?"L":"M")+X(i).toFixed(1)+" "+Y(p.w).toFixed(1);}).join(" ");
+  var s='<svg viewBox="0 0 '+CW+' '+CH+'" style="width:100%;max-width:520px">';
+  for(var v=Math.ceil(mn);v<=mx;v++){s+='<line x1="'+L+'" x2="'+CW+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="#e2e8f0"/><text x="2" y="'+(Y(v)+4)+'" font-size="10" fill="#64748b">'+v+'</text>';}
+  s+='<line x1="'+L+'" x2="'+CW+'" y1="'+Y(61)+'" y2="'+Y(61)+'" stroke="#16a34a" stroke-dasharray="5 4" stroke-width="2"/><text x="'+(CW-52)+'" y="'+(Y(61)-4)+'" font-size="11" fill="#16a34a">เป้า 61</text>';
+  s+='<path d="'+path+'" fill="none" stroke="#2563eb" stroke-width="3"/>';
+  pts.forEach(function(p,i){s+='<circle cx="'+X(i)+'" cy="'+Y(p.w)+'" r="4" fill="#2563eb"/>';});
+  s+='<text x="'+L+'" y="'+(CH-4)+'" font-size="10" fill="#64748b">'+pts[0].d+'</text><text x="'+(CW-70)+'" y="'+(CH-4)+'" font-size="10" fill="#64748b">'+pts[pts.length-1].d+'</text></svg>';
+  ch.innerHTML=s;
+ }
+ var last=logs.length?logs[logs.length-1]:null;
+ var h=(last&&last.a!=null&&last.a>=4)?'<div class="note red">ครั้งล่าสุดข้อเท้าปวด '+last.a+'/10 ให้งดวันสปีด ใช้วิ่งเบาหรือเดินแทน และถ้ายังปวดต่อเนื่อง ควรไปตรวจ</div>':'';
+ if(!logs.length)h+='<div class="seg">ยังไม่มีข้อมูล</div>';
+ else{
+  h+='<table><tr><th>วันที่</th><th>กก.</th><th>เอว</th><th>ข้อเท้า</th><th></th></tr>';
+  logs.slice().reverse().forEach(function(x){h+='<tr><td>'+x.d+'</td><td>'+(x.w!=null?x.w:"-")+'</td><td>'+(x.ws!=null?x.ws:"-")+'</td><td>'+(x.a!=null?x.a:"-")+'</td><td><button class="btn sm gray" data-act="delLog" data-d="'+x.d+'">ลบ</button></td></tr>';});
+  h+='</table>';
+ }
+ document.getElementById("logTable").innerHTML=h;
+}
+
+/* ---------- ตัวจัดการคลิกทั้งหมด ---------- */
+document.addEventListener("click",function(ev){
+ if(ev.target.id==="modal"){closeModal();return;}
+ var el=ev.target.closest?ev.target.closest("[data-act]"):null;if(!el)return;
+ var a=el.getAttribute("data-act"),k;
+ if(a==="tab"){
+  var t=el.getAttribute("data-t");
+  var tabs=document.querySelectorAll(".tab");for(var i=0;i<tabs.length;i++)tabs[i].classList.remove("on");
+  document.getElementById("tab-"+t).classList.add("on");
+  var nb=document.querySelectorAll("nav button");for(var j=0;j<nb.length;j++)nb[j].classList.toggle("on",nb[j]===el);
+  if(t==="food")renderProt();if(t==="log")renderLog();window.scrollTo(0,0);
+ }
+ else if(a==="day"){openDay(+el.getAttribute("data-i"));}
+ else if(a==="close"){closeModal();}
+ else if(a==="toggleEx"){el.parentNode.classList.toggle("open");}
+ else if(a==="checkEx"){
+  var key=el.getAttribute("data-key");k=key+"|"+el.getAttribute("data-j");
+  exd[k]=el.checked;sset("exd",exd);el.closest(".ex").classList.toggle("fin",el.checked);
+  var all=true;for(var q=0;q<curCount;q++){if(!exd[key+"|"+q])all=false;}
+  if(all&&curCount&&!done[key]){done[key]=true;sset("done",done);renderAll();var b=document.getElementById("ddBtn");if(b){b.className="btn gray";b.textContent="↩ ยกเลิกสถานะเสร็จ";}alert("ครบทุกท่าแล้ว! บันทึกว่าวันนี้เสร็จ ✅");}
+ }
+ else if(a==="rest"){startTimer([{l:"พักระหว่างเซ็ต",s:+el.getAttribute("data-s"),k:"w"}]);}
+ else if(a==="runTimer"){startTimer(segs(prog(planFor(+el.getAttribute("data-i")))));}
+ else if(a==="runAlt"){startTimer(segs(easyRun(+el.getAttribute("data-w"))));}
+ else if(a==="tPause"){
+  if(!TM.paused){TM.paused=true;TM.left=(TM.end-Date.now())/1000;el.textContent="▶ ต่อ";}
+  else{TM.paused=false;TM.end=Date.now()+TM.left*1000;el.textContent="⏸ หยุดชั่วคราว";}
+ }
+ else if(a==="tSkip"){nextSeg();}
+ else if(a==="tStop"){stopTimer();}
+ else if(a==="dayDone"){
+  k=el.getAttribute("data-key");done[k]=!done[k];sset("done",done);renderAll();
+  el.className="btn "+(done[k]?"gray":"green");el.textContent=done[k]?"↩ ยกเลิกสถานะเสร็จ":"✅ ทำเสร็จทั้งวัน";
+ }
+ else if(a==="exInfo"){var id=el.getAttribute("data-id");showModal('<h2 style="padding-right:70px">'+EX[id].name+'</h2>'+exDetail(id));}
+ else if(a==="saveCfg"){
+  var sv=document.getElementById("inStart").value;if(!sv){alert("กรุณาเลือกวันเริ่ม");return;}
+  var d=pd(sv);d=addD(d,-((d.getDay()+6)%7));
+  cfg.start=ymd(d);cfg.trip=document.getElementById("inTrip").value||"";sset("cfg",cfg);
+  document.getElementById("inStart").value=cfg.start;renderAll();alert("บันทึกแล้ว ✓ แผนเริ่ม"+thDate(d));
+ }
+ else if(a==="resetAll"){if(confirm("ล้างการติ๊กทั้งหมดใช่ไหม?")){done={};exd={};sset("done",done);sset("exd",exd);renderAll();}}
+ else if(a==="addP"){k=ymd(today0());if(!prot[k])prot[k]=[];prot[k].push(FOODS[+el.getAttribute("data-n")]);sset("prot",prot);renderProt();}
+ else if(a==="undoP"){k=ymd(today0());if(prot[k]&&prot[k].length){prot[k].pop();sset("prot",prot);renderProt();}}
+ else if(a==="saveLog"){
+  var dd=document.getElementById("lgDate").value||ymd(today0());
+  var w=parseFloat(document.getElementById("lgW").value),ws=parseFloat(document.getElementById("lgWa").value),an=document.getElementById("lgA").value;
+  if(isNaN(w)&&isNaN(ws)){alert("กรอกน้ำหนักหรือรอบเอวอย่างน้อย 1 ช่อง");return;}
+  logs=logs.filter(function(x){return x.d!==dd;});
+  logs.push({d:dd,w:isNaN(w)?null:w,ws:isNaN(ws)?null:ws,a:an===""?null:+an});
+  logs.sort(function(x,y){return x.d<y.d?-1:1;});sset("logs",logs);
+  document.getElementById("lgW").value="";document.getElementById("lgWa").value="";document.getElementById("lgA").value="";
+  renderLog();renderToday();
+ }
+ else if(a==="delLog"){var dl=el.getAttribute("data-d");logs=logs.filter(function(x){return x.d!==dl;});sset("logs",logs);renderLog();renderToday();}
+});
+
+/* ---------- เริ่มทำงาน ---------- */
+document.getElementById("inStart").value=cfg.start;
+document.getElementById("inTrip").value=cfg.trip||"";
+document.getElementById("lgDate").value=ymd(today0());
+renderAll();renderLib();renderProt();renderLog();
+requestAnimationFrame(anim);
+</script>
+</body>
+</html>
